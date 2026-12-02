@@ -5,7 +5,7 @@
  * 
  * Hardware required:
  * - ESP32 or Arduino board
- * - TFT display (compatible with TFT_eSPI)
+ * - Adafruit ILI9341 TFT display
  * - 3 buttons (UP, DOWN, OK)
  * 
  * Connections:
@@ -16,10 +16,15 @@
  * Author: NOXUSTIC
  */
 
-#include <TFT_eSPI.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_ILI9341.h>
 #include <OnScreenKeyboard.h>
 
-TFT_eSPI tft = TFT_eSPI();
+#define TFT_CS 5
+#define TFT_DC 2
+#define TFT_RST 4
+
+Adafruit_ILI9341 tft = Adafruit_ILI9341(TFT_CS, TFT_DC, TFT_RST);
 OnScreenKeyboard keyboard(&tft);
 
 // Button pins
@@ -36,7 +41,7 @@ void setup() {
   pinMode(BTN_OK, INPUT_PULLUP);
   
   // Initialize display
-  tft.init();
+  tft.begin();
   tft.setRotation(0);
   tft.fillScreen(TFT_BLACK);
   
@@ -54,11 +59,11 @@ void loop() {
   tft.fillScreen(TFT_BLACK);
   tft.setTextSize(2);
   tft.setTextColor(TFT_WHITE);
-  tft.setTextDatum(MC_DATUM);
-  tft.drawString("You entered:", 120, 80);
+  tft.setCursor(40, 80);
+  tft.print("You entered:");
   tft.setTextColor(TFT_CYAN);
-  tft.drawString(userInput, 120, 110);
-  tft.setTextDatum(TL_DATUM);
+  tft.setCursor(70, 110);
+  tft.print(userInput);
   
   // Print to serial
   Serial.print("User entered: ");

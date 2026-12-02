@@ -5,20 +5,33 @@
  * 
  * Hardware required:
  * - ESP32 board
- * - TFT display (compatible with TFT_eSPI)
+ * - Adafruit ILI9341 TFT display
  * - 3 buttons (UP, DOWN, OK)
  * 
  * Author: NOXUSTIC
  */
 
-#include <TFT_eSPI.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_ILI9341.h>
 #include <OnScreenKeyboard.h>
 #include <WiFi.h>
 #include <Preferences.h>
 
-TFT_eSPI tft = TFT_eSPI();
+#define TFT_CS 5
+#define TFT_DC 2
+#define TFT_RST 4
+
+Adafruit_ILI9341 tft = Adafruit_ILI9341(TFT_CS, TFT_DC, TFT_RST);
 OnScreenKeyboard keyboard(&tft);
 Preferences preferences;
+
+void drawCenteredText(const String& text, int16_t centerX, int16_t centerY) {
+  int16_t x1, y1;
+  uint16_t w, h;
+  tft.getTextBounds(text.c_str(), 0, 0, &x1, &y1, &w, &h);
+  tft.setCursor(centerX - w / 2 - x1, centerY - h / 2 - y1);
+  tft.print(text);
+}
 
 // Button pins
 #define BTN_UP 32
@@ -34,7 +47,7 @@ void setup() {
   pinMode(BTN_OK, INPUT_PULLUP);
   
   // Initialize display
-  tft.init();
+  tft.begin();
   tft.setRotation(0);
   tft.fillScreen(TFT_BLACK);
   
@@ -66,17 +79,13 @@ void loop() {
   if (WiFi.status() == WL_CONNECTED) {
     tft.setTextSize(2);
     tft.setTextColor(TFT_GREEN);
-    tft.setTextDatum(MC_DATUM);
-    tft.drawString("WiFi Connected!", 120, 100);
+    drawCenteredText("WiFi Connected!", 120, 100);
     tft.setTextColor(TFT_WHITE);
-    tft.drawString(WiFi.localIP().toString(), 120, 130);
-    tft.setTextDatum(TL_DATUM);
+    drawCenteredText(WiFi.localIP().toString(), 120, 130);
   } else {
     tft.setTextSize(2);
     tft.setTextColor(TFT_RED);
-    tft.setTextDatum(MC_DATUM);
-    tft.drawString("Not Connected", 120, 120);
-    tft.setTextDatum(TL_DATUM);
+    drawCenteredText("Not Connected", 120, 120);
   }
   
   delay(5000);
@@ -94,9 +103,7 @@ void wifiConfig() {
   // Show title
   tft.setTextSize(2);
   tft.setTextColor(TFT_CYAN);
-  tft.setTextDatum(TC_DATUM);
-  tft.drawString("WIFI CONFIG", 120, 10);
-  tft.setTextDatum(TL_DATUM);
+  drawCenteredText("WIFI CONFIG", 120, 20);
   
   // Get SSID
   tft.setTextSize(1);
@@ -115,9 +122,7 @@ void wifiConfig() {
   tft.fillScreen(TFT_BLACK);
   tft.setTextSize(2);
   tft.setTextColor(TFT_CYAN);
-  tft.setTextDatum(TC_DATUM);
-  tft.drawString("WIFI CONFIG", 120, 10);
-  tft.setTextDatum(TL_DATUM);
+  drawCenteredText("WIFI CONFIG", 120, 20);
   
   tft.setTextSize(1);
   tft.setTextColor(TFT_WHITE);
@@ -134,11 +139,9 @@ void wifiConfig() {
   tft.fillScreen(TFT_BLACK);
   tft.setTextSize(2);
   tft.setTextColor(TFT_YELLOW);
-  tft.setTextDatum(MC_DATUM);
-  tft.drawString("CONNECTING...", 120, 100);
+  drawCenteredText("CONNECTING...", 120, 100);
   tft.setTextColor(TFT_WHITE);
-  tft.drawString(ssid, 120, 130);
-  tft.setTextDatum(TL_DATUM);
+  drawCenteredText(ssid, 120, 130);
   
   // Connect to WiFi
   WiFi.begin(ssid.c_str(), password.c_str());
@@ -156,23 +159,19 @@ void wifiConfig() {
   if (WiFi.status() == WL_CONNECTED) {
     tft.setTextSize(3);
     tft.setTextColor(TFT_GREEN);
-    tft.setTextDatum(MC_DATUM);
-    tft.drawString("SUCCESS!", 120, 90);
+    drawCenteredText("SUCCESS!", 120, 90);
     
     tft.setTextSize(2);
     tft.setTextColor(TFT_WHITE);
-    tft.drawString(WiFi.localIP().toString(), 120, 140);
-    tft.setTextDatum(TL_DATUM);
+    drawCenteredText(WiFi.localIP().toString(), 120, 140);
   } else {
     tft.setTextSize(3);
     tft.setTextColor(TFT_RED);
-    tft.setTextDatum(MC_DATUM);
-    tft.drawString("FAILED", 120, 90);
+    drawCenteredText("FAILED", 120, 90);
     
     tft.setTextSize(1);
     tft.setTextColor(TFT_WHITE);
-    tft.drawString("Check password", 120, 140);
-    tft.setTextDatum(TL_DATUM);
+    drawCenteredText("Check password", 120, 140);
   }
   
   delay(3000);
@@ -182,10 +181,8 @@ void showError(String msg) {
   tft.fillScreen(TFT_BLACK);
   tft.setTextSize(2);
   tft.setTextColor(TFT_RED);
-  tft.setTextDatum(MC_DATUM);
-  tft.drawString("ERROR", 120, 100);
+  drawCenteredText("ERROR", 120, 100);
   tft.setTextColor(TFT_WHITE);
-  tft.drawString(msg, 120, 130);
-  tft.setTextDatum(TL_DATUM);
+  drawCenteredText(msg, 120, 130);
   delay(2000);
 }

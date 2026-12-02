@@ -11,7 +11,7 @@ const char keyboard_row2[] = "qwertyuiop";
 const char keyboard_row3[] = "asdfghjkl";
 const char keyboard_row4[] = "zxcvbnm";
 
-OnScreenKeyboard::OnScreenKeyboard(TFT_eSPI* tft) {
+OnScreenKeyboard::OnScreenKeyboard(Adafruit_ILI9341* tft) {
   _tft = tft;
   _total_keys = 0;
   _selected_key = 0;
@@ -167,6 +167,14 @@ void OnScreenKeyboard::initQwertyLayout() {
   _total_keys++;
 }
 
+void OnScreenKeyboard::drawCenteredText(const String& text, int16_t centerX, int16_t centerY) {
+  int16_t x1, y1;
+  uint16_t w, h;
+  _tft->getTextBounds(text.c_str(), 0, 0, &x1, &y1, &w, &h);
+  _tft->setCursor(centerX - w / 2 - x1, centerY - h / 2 - y1);
+  _tft->print(text);
+}
+
 void OnScreenKeyboard::drawKey(int index, bool selected) {
   KeyboardKey k = _keys[index];
   
@@ -189,30 +197,26 @@ void OnScreenKeyboard::drawKey(int index, bool selected) {
   }
   
   _tft->setTextSize(2);
-  _tft->setTextDatum(MC_DATUM);
-  
   
   if (k.character == OSK_KEY_BACKSPACE) {
     _tft->setTextSize(1);
-    _tft->drawString("DEL", k.x + k.w/2, k.y + k.h/2);
+    drawCenteredText("DEL", k.x + k.w/2, k.y + k.h/2);
   } else if (k.character == OSK_KEY_ENTER) {
     _tft->setTextSize(1);
-    _tft->drawString("DONE", k.x + k.w/2, k.y + k.h/2);
+    drawCenteredText("DONE", k.x + k.w/2, k.y + k.h/2);
   } else if (k.character == OSK_KEY_SPACE) {
     _tft->setTextSize(1);
-    _tft->drawString("SPACE", k.x + k.w/2, k.y + k.h/2);
+    drawCenteredText("SPACE", k.x + k.w/2, k.y + k.h/2);
   } else if (k.character == OSK_KEY_CAPSLOCK) {
     _tft->setTextSize(1);
-    _tft->drawString("CAPS", k.x + k.w/2, k.y + k.h/2);
+    drawCenteredText("CAPS", k.x + k.w/2, k.y + k.h/2);
   } else {
     String charStr = String(k.character);
     if (_capslock) {
       charStr.toUpperCase();
     }
-    _tft->drawString(charStr, k.x + k.w/2, k.y + k.h/2);
+    drawCenteredText(charStr, k.x + k.w/2, k.y + k.h/2);
   }
-  
-  _tft->setTextDatum(TL_DATUM);
 }
 
 void OnScreenKeyboard::drawInputField() {
@@ -262,9 +266,7 @@ String OnScreenKeyboard::getInput(String title, String default_text) {
   if (title.length() > 0) {
     _tft->setTextSize(2);
     _tft->setTextColor(_color_text);
-    _tft->setTextDatum(TC_DATUM);
-    _tft->drawString(title, 120, 10);
-    _tft->setTextDatum(TL_DATUM);
+    drawCenteredText(title, 120, 20);
   }
   
   

@@ -9,15 +9,16 @@
  * License: MIT
  * 
  * Compatible with:
- * - TFT_eSPI
- * - Any display library with basic drawing functions
+ * - Adafruit_ILI9341
+ * - Any Adafruit_GFX-compatible display library
  */
 
 #ifndef ONSCREENKEYBOARD_H
 #define ONSCREENKEYBOARD_H
 
 #include <Arduino.h>
-#include <TFT_eSPI.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_ILI9341.h>
 
 
 #define OSK_MAX_KEYS 50
@@ -47,7 +48,7 @@ struct KeyboardKey {
 
 class OnScreenKeyboard {
   private:
-    TFT_eSPI* _tft;
+    Adafruit_ILI9341* _tft;
     KeyboardKey _keys[OSK_MAX_KEYS];
     int _total_keys;
     int _selected_key;
@@ -81,10 +82,11 @@ class OnScreenKeyboard {
     void drawKey(int index, bool selected);
     void updateDisplay();
     void drawInputField();
+    void drawCenteredText(const String& text, int16_t centerX, int16_t centerY);
     
   public:
     
-    OnScreenKeyboard(TFT_eSPI* tft);
+    OnScreenKeyboard(Adafruit_ILI9341* tft);
     
    
     void begin(int btn_up, int btn_down, int btn_ok);

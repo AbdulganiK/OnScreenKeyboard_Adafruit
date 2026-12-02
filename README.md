@@ -13,12 +13,12 @@ A professional on-screen QWERTY keyboard library for TFT displays, perfect for W
 🎨 **Customizable Colors** - Full color scheme customization  
 📱 **Responsive** - Works with 3-button navigation (UP/DOWN/OK)  
 💾 **Lightweight** - Minimal memory footprint  
-🔧 **Easy Integration** - Simple API, works with TFT_eSPI  
+🔧 **Easy Integration** - Simple API, works with Adafruit_ILI9341
 
 ## Hardware Requirements
 
 - **Arduino** or **ESP32** board
-- **TFT Display** compatible with TFT_eSPI library
+- **ILI9341 TFT Display** with Adafruit_ILI9341 and Adafruit_GFX libraries
 - **3 Buttons** for navigation (UP, DOWN, OK)
 
 ## Installation
@@ -47,10 +47,15 @@ git clone https://github.com/noxustic/OnScreenKeyboard.git
 ## Quick Start
 
 ```cpp
-#include <TFT_eSPI.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_ILI9341.h>
 #include <OnScreenKeyboard.h>
 
-TFT_eSPI tft = TFT_eSPI();
+#define TFT_CS 5
+#define TFT_DC 2
+#define TFT_RST 4
+
+Adafruit_ILI9341 tft = Adafruit_ILI9341(TFT_CS, TFT_DC, TFT_RST);
 OnScreenKeyboard keyboard(&tft);
 
 #define BTN_UP 32
@@ -64,7 +69,7 @@ void setup() {
   pinMode(BTN_OK, INPUT_PULLUP);
   
   // Initialize display
-  tft.init();
+  tft.begin();
   tft.setRotation(0);
   
   // Initialize keyboard
@@ -85,8 +90,8 @@ void loop() {
 
 ### Initialization
 
-#### `OnScreenKeyboard(TFT_eSPI* tft)`
-Constructor - pass your TFT_eSPI instance.
+#### `OnScreenKeyboard(Adafruit_ILI9341* tft)`
+Constructor - pass your Adafruit_ILI9341 instance.
 
 ```cpp
 OnScreenKeyboard keyboard(&tft);
@@ -305,15 +310,16 @@ Pin → INTERNAL_PULLUP
 
 ## Display Configuration
 
-The library uses **TFT_eSPI**. Configure your display in:
-- Arduino: `User_Setup.h` in TFT_eSPI library folder
-- PlatformIO: `platformio.ini` build flags
+The library uses **Adafruit_ILI9341** and **Adafruit_GFX**. Install both libraries and
+select the SPI pins used by your wiring:
 
-Example for ST7789 240x320:
 ```cpp
-#define ST7789_DRIVER
-#define TFT_WIDTH  240
-#define TFT_HEIGHT 320
+#define TFT_CS 5
+#define TFT_DC 2
+#define TFT_RST 4
+
+Adafruit_ILI9341 tft = Adafruit_ILI9341(TFT_CS, TFT_DC, TFT_RST);
+tft.begin();
 ```
 
 ## Memory Usage
@@ -332,14 +338,14 @@ Approximate memory usage:
 ⚠️ Arduino Uno (limited RAM - use short text only)  
 
 ### Tested Displays
-✅ ST7789 (240x320, 240x240)
+✅ ILI9341 (240x320)
 
 ## Troubleshooting
 
 ### Keyboard not displaying?
-- Check TFT_eSPI is properly configured
-- Verify display dimensions match code
-- Ensure `tft.init()` is called before `keyboard.begin()`
+- Check that Adafruit_ILI9341 and Adafruit_GFX are installed
+- Verify the CS, DC, and RST pin assignments
+- Ensure `tft.begin()` is called before `keyboard.begin()`
 
 ### Buttons not working?
 - Verify pin numbers in `begin()`
@@ -388,7 +394,7 @@ Designed for easy WiFi configuration and user input in Arduino and ESP32 project
 - QWERTY layout with 4 rows
 - Special keys support
 - Color customization
-- TFT_eSPI integration
+- Adafruit_ILI9341 integration
 - Example sketches
 
 ## Roadmap
@@ -404,7 +410,8 @@ Future features under consideration:
 
 ## Related Projects
 
-- [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) - TFT display library
+- [Adafruit_ILI9341](https://github.com/adafruit/Adafruit_ILI9341) - ILI9341 TFT display library
+- [Adafruit_GFX](https://github.com/adafruit/Adafruit-GFX-Library) - Graphics primitives library
 
 ---
 

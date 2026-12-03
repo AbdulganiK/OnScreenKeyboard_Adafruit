@@ -21,6 +21,7 @@ OnScreenKeyboard::OnScreenKeyboard(Adafruit_ILI9341* tft) {
   
   
   _keyboard_y = 120;
+  _keyboard_x = 0; 
   _display_x = 10;
   _display_y = 60;
   _display_w = 220;
@@ -48,6 +49,13 @@ void OnScreenKeyboard::begin(int btn_up, int btn_down, int btn_ok) {
 void OnScreenKeyboard::setKeyboardPosition(int y_start) {
   _keyboard_y = y_start;
   initQwertyLayout(); 
+}
+
+
+void OnScreenKeyboard::setKeyboardPosition(int x_start, int y_start) {
+  _keyboard_x = x_start;
+  _keyboard_y = y_start;
+  initQwertyLayout();
 }
 
 void OnScreenKeyboard::setInputFieldPosition(int x, int y, int w, int h) {
@@ -165,6 +173,10 @@ void OnScreenKeyboard::initQwertyLayout() {
   _keys[_total_keys].w = 70;
   _keys[_total_keys].h = keyH;
   _total_keys++;
+
+  for (int i = 0; i < _total_keys; i++) {
+    _keys[i].x += _keyboard_x;
+  }
 }
 
 void OnScreenKeyboard::drawCenteredText(const String& text, int16_t centerX, int16_t centerY) {

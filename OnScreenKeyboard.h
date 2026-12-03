@@ -62,6 +62,7 @@ class OnScreenKeyboard {
     int _display_y;
     int _display_w;
     int _display_h;
+    int _keyboard_x;
     
     
     uint16_t _color_bg;
@@ -91,6 +92,7 @@ class OnScreenKeyboard {
    
     void begin(int btn_up, int btn_down, int btn_ok);
     void setKeyboardPosition(int y_start);
+    void setKeyboardPosition(int x_start, int y_start);
     void setInputFieldPosition(int x, int y, int w, int h);
     void setMaxInputLength(int length);
     void setColorScheme(uint16_t bg, uint16_t key, uint16_t key_sel, 

@@ -5,29 +5,27 @@
 
 #include "OnScreenKeyboard.h"
 
-
 const char keyboard_row1[] = "1234567890";
 const char keyboard_row2[] = "qwertyuiop";
 const char keyboard_row3[] = "asdfghjkl";
 const char keyboard_row4[] = "zxcvbnm";
 
-OnScreenKeyboard::OnScreenKeyboard(Adafruit_ILI9341* tft) {
+OnScreenKeyboard::OnScreenKeyboard(Adafruit_ILI9341 *tft)
+{
   _tft = tft;
   _total_keys = 0;
   _selected_key = 0;
   _capslock = false;
   _input_text = "";
   _max_input_length = OSK_MAX_INPUT_LENGTH;
-  
-  
+
   _keyboard_y = 120;
-  _keyboard_x = 0; 
+  _keyboard_x = 0;
   _display_x = 10;
   _display_y = 60;
   _display_w = 220;
   _display_h = 35;
-  
-  
+
   _color_bg = OSK_COLOR_BG;
   _color_key = OSK_COLOR_KEY;
   _color_key_selected = OSK_COLOR_KEY_SEL;
@@ -35,42 +33,46 @@ OnScreenKeyboard::OnScreenKeyboard(Adafruit_ILI9341* tft) {
   _color_text_dim = OSK_COLOR_TEXT_DIM;
   _color_border = OSK_COLOR_BORDER;
   _color_special = OSK_COLOR_SPECIAL;
-  
-  
+
   initQwertyLayout();
 }
 
-void OnScreenKeyboard::begin(int btn_up, int btn_down, int btn_ok) {
+void OnScreenKeyboard::begin(int btn_up, int btn_down, int btn_ok)
+{
   _btn_up = btn_up;
   _btn_down = btn_down;
   _btn_ok = btn_ok;
 }
 
-void OnScreenKeyboard::setKeyboardPosition(int y_start) {
+void OnScreenKeyboard::setKeyboardPosition(int y_start)
+{
   _keyboard_y = y_start;
-  initQwertyLayout(); 
+  initQwertyLayout();
 }
 
-
-void OnScreenKeyboard::setKeyboardPosition(int x_start, int y_start) {
+void OnScreenKeyboard::setKeyboardPosition(int x_start, int y_start)
+{
   _keyboard_x = x_start;
   _keyboard_y = y_start;
   initQwertyLayout();
 }
 
-void OnScreenKeyboard::setInputFieldPosition(int x, int y, int w, int h) {
+void OnScreenKeyboard::setInputFieldPosition(int x, int y, int w, int h)
+{
   _display_x = x;
   _display_y = y;
   _display_w = w;
   _display_h = h;
 }
 
-void OnScreenKeyboard::setMaxInputLength(int length) {
+void OnScreenKeyboard::setMaxInputLength(int length)
+{
   _max_input_length = length;
 }
 
-void OnScreenKeyboard::setColorScheme(uint16_t bg, uint16_t key, uint16_t key_sel, 
-                                       uint16_t text, uint16_t text_dim, uint16_t border, uint16_t special) {
+void OnScreenKeyboard::setColorScheme(uint16_t bg, uint16_t key, uint16_t key_sel,
+                                      uint16_t text, uint16_t text_dim, uint16_t border, uint16_t special)
+{
   _color_bg = bg;
   _color_key = key;
   _color_key_selected = key_sel;
@@ -80,13 +82,14 @@ void OnScreenKeyboard::setColorScheme(uint16_t bg, uint16_t key, uint16_t key_se
   _color_special = special;
 }
 
-void OnScreenKeyboard::initQwertyLayout() {
+void OnScreenKeyboard::initQwertyLayout()
+{
   _total_keys = 0;
   int keyW = 22, keyH = 18;
   int startY = _keyboard_y;
-  
-  
-  for (int i = 0; i < 10; i++) {
+
+  for (int i = 0; i < 10; i++)
+  {
     _keys[_total_keys].character = keyboard_row1[i];
     _keys[_total_keys].x = 2 + i * keyW;
     _keys[_total_keys].y = startY;
@@ -94,9 +97,9 @@ void OnScreenKeyboard::initQwertyLayout() {
     _keys[_total_keys].h = keyH;
     _total_keys++;
   }
-  
-  
-  for (int i = 0; i < 10; i++) {
+
+  for (int i = 0; i < 10; i++)
+  {
     _keys[_total_keys].character = keyboard_row2[i];
     _keys[_total_keys].x = 12 + i * keyW;
     _keys[_total_keys].y = startY + keyH + 2;
@@ -104,9 +107,9 @@ void OnScreenKeyboard::initQwertyLayout() {
     _keys[_total_keys].h = keyH;
     _total_keys++;
   }
-  
- 
-  for (int i = 0; i < 9; i++) {
+
+  for (int i = 0; i < 9; i++)
+  {
     _keys[_total_keys].character = keyboard_row3[i];
     _keys[_total_keys].x = 22 + i * keyW;
     _keys[_total_keys].y = startY + (keyH + 2) * 2;
@@ -114,9 +117,9 @@ void OnScreenKeyboard::initQwertyLayout() {
     _keys[_total_keys].h = keyH;
     _total_keys++;
   }
-  
-  
-  for (int i = 0; i < 7; i++) {
+
+  for (int i = 0; i < 7; i++)
+  {
     _keys[_total_keys].character = keyboard_row4[i];
     _keys[_total_keys].x = 32 + i * keyW;
     _keys[_total_keys].y = startY + (keyH + 2) * 3;
@@ -124,49 +127,42 @@ void OnScreenKeyboard::initQwertyLayout() {
     _keys[_total_keys].h = keyH;
     _total_keys++;
   }
-  
-  
+
   _keys[_total_keys].character = OSK_KEY_CAPSLOCK;
   _keys[_total_keys].x = 186;
   _keys[_total_keys].y = startY + (keyH + 2) * 3;
   _keys[_total_keys].w = 35;
   _keys[_total_keys].h = keyH;
   _total_keys++;
-  
-  
-  
+
   _keys[_total_keys].character = OSK_KEY_DOT;
   _keys[_total_keys].x = 20;
   _keys[_total_keys].y = startY + (keyH + 2) * 4;
   _keys[_total_keys].w = 30;
   _keys[_total_keys].h = keyH;
   _total_keys++;
-  
-  
+
   _keys[_total_keys].character = OSK_KEY_SPACE;
   _keys[_total_keys].x = 55;
   _keys[_total_keys].y = startY + (keyH + 2) * 4;
   _keys[_total_keys].w = 70;
   _keys[_total_keys].h = keyH;
   _total_keys++;
-  
-  
+
   _keys[_total_keys].character = OSK_KEY_BACKSPACE;
   _keys[_total_keys].x = 130;
   _keys[_total_keys].y = startY + (keyH + 2) * 4;
   _keys[_total_keys].w = 40;
   _keys[_total_keys].h = keyH;
   _total_keys++;
-  
-  
+
   _keys[_total_keys].character = OSK_KEY_UNDERSCORE;
   _keys[_total_keys].x = 175;
   _keys[_total_keys].y = startY + (keyH + 2) * 4;
   _keys[_total_keys].w = 30;
   _keys[_total_keys].h = keyH;
   _total_keys++;
-  
-  
+
   _keys[_total_keys].character = OSK_KEY_ENTER;
   _keys[_total_keys].x = 85;
   _keys[_total_keys].y = startY + (keyH + 2) * 5;
@@ -174,12 +170,14 @@ void OnScreenKeyboard::initQwertyLayout() {
   _keys[_total_keys].h = keyH;
   _total_keys++;
 
-  for (int i = 0; i < _total_keys; i++) {
+  for (int i = 0; i < _total_keys; i++)
+  {
     _keys[i].x += _keyboard_x;
   }
 }
 
-void OnScreenKeyboard::drawCenteredText(const String& text, int16_t centerX, int16_t centerY) {
+void OnScreenKeyboard::drawCenteredText(const String &text, int16_t centerX, int16_t centerY)
+{
   int16_t x1, y1;
   uint16_t w, h;
   _tft->getTextBounds(text.c_str(), 0, 0, &x1, &y1, &w, &h);
@@ -187,249 +185,323 @@ void OnScreenKeyboard::drawCenteredText(const String& text, int16_t centerX, int
   _tft->print(text);
 }
 
-void OnScreenKeyboard::drawKey(int index, bool selected) {
+void OnScreenKeyboard::drawKey(int index, bool selected)
+{
   KeyboardKey k = _keys[index];
-  
-  
+
   _tft->fillRect(k.x - 1, k.y - 1, k.w + 2, k.h + 2, _color_bg);
-  
-  
+
   uint16_t keyColor = _color_key;
-  if (k.character == OSK_KEY_CAPSLOCK && _capslock && !selected) {
-    keyColor = 0x07E0; 
+  if (k.character == OSK_KEY_CAPSLOCK && _capslock && !selected)
+  {
+    keyColor = 0x07E0;
   }
-  
-  if (selected) {
+
+  if (selected)
+  {
     _tft->fillRoundRect(k.x, k.y, k.w, k.h, 3, _color_key_selected);
     _tft->setTextColor(_color_bg);
-  } else {
+  }
+  else
+  {
     _tft->fillRoundRect(k.x, k.y, k.w, k.h, 3, keyColor);
     _tft->drawRoundRect(k.x, k.y, k.w, k.h, 3, _color_text_dim);
     _tft->setTextColor(_color_text);
   }
-  
+
   _tft->setTextSize(2);
-  
-  if (k.character == OSK_KEY_BACKSPACE) {
+
+  if (k.character == OSK_KEY_BACKSPACE)
+  {
     _tft->setTextSize(1);
-    drawCenteredText("DEL", k.x + k.w/2, k.y + k.h/2);
-  } else if (k.character == OSK_KEY_ENTER) {
+    drawCenteredText("DEL", k.x + k.w / 2, k.y + k.h / 2);
+  }
+  else if (k.character == OSK_KEY_ENTER)
+  {
     _tft->setTextSize(1);
-    drawCenteredText("DONE", k.x + k.w/2, k.y + k.h/2);
-  } else if (k.character == OSK_KEY_SPACE) {
+    drawCenteredText("DONE", k.x + k.w / 2, k.y + k.h / 2);
+  }
+  else if (k.character == OSK_KEY_SPACE)
+  {
     _tft->setTextSize(1);
-    drawCenteredText("SPACE", k.x + k.w/2, k.y + k.h/2);
-  } else if (k.character == OSK_KEY_CAPSLOCK) {
+    drawCenteredText("SPACE", k.x + k.w / 2, k.y + k.h / 2);
+  }
+  else if (k.character == OSK_KEY_CAPSLOCK)
+  {
     _tft->setTextSize(1);
-    drawCenteredText("CAPS", k.x + k.w/2, k.y + k.h/2);
-  } else {
+    drawCenteredText("CAPS", k.x + k.w / 2, k.y + k.h / 2);
+  }
+  else
+  {
     String charStr = String(k.character);
-    if (_capslock) {
+    if (_capslock)
+    {
       charStr.toUpperCase();
     }
-    drawCenteredText(charStr, k.x + k.w/2, k.y + k.h/2);
+    drawCenteredText(charStr, k.x + k.w / 2, k.y + k.h / 2);
   }
 }
 
-void OnScreenKeyboard::drawInputField() {
-  
+void OnScreenKeyboard::drawInputField()
+{
+
   _tft->fillRoundRect(_display_x, _display_y, _display_w, _display_h, 4, _color_key);
   _tft->drawRoundRect(_display_x, _display_y, _display_w, _display_h, 4, _color_border);
-  
-  
+
   _tft->setTextSize(2);
   _tft->setTextColor(_color_text);
   _tft->setCursor(_display_x + 5, _display_y + 10);
-  
-  
+
   String displayText = _input_text;
-  if (displayText.length() > 18) {
+  if (displayText.length() > 18)
+  {
     displayText = displayText.substring(displayText.length() - 18);
   }
   _tft->print(displayText);
-  
-  
+
   int cursorX = _display_x + 5 + (displayText.length() > 18 ? 18 : displayText.length()) * 12;
   _tft->fillRect(cursorX, _display_y + 10, 2, 14, _color_key_selected);
 }
 
-void OnScreenKeyboard::draw() {
-  
+void OnScreenKeyboard::draw()
+{
+
   drawInputField();
-  
-  
-  for (int i = 0; i < _total_keys; i++) {
+
+  for (int i = 0; i < _total_keys; i++)
+  {
     drawKey(i, i == _selected_key);
   }
 }
 
-void OnScreenKeyboard::clear() {
+void OnScreenKeyboard::clear()
+{
   _tft->fillRect(0, _display_y, 240, 240 - _display_y, _color_bg);
 }
 
-String OnScreenKeyboard::getInput(String title, String default_text) {
+bool OnScreenKeyboard::buttonRepeat(uint8_t pin, bool &wasPressed, uint32_t &nextFire)
+{
+  bool pressed = !digitalRead(pin);
+  uint32_t now = millis();
+
+  if (pressed)
+  {
+    if (!wasPressed)
+    { // frisch gedrückt -> sofort feuern
+      wasPressed = true;
+      nextFire = now + REPEAT_DELAY_MS;
+      return true;
+    }
+    if ((int32_t)(now - nextFire) >= 0)
+    { // gehalten -> wiederholen
+      nextFire = now + REPEAT_RATE_MS;
+      return true;
+    }
+  }
+  else
+  {
+    wasPressed = false;
+  }
+  return false;
+}
+
+String OnScreenKeyboard::getInput(String title, String default_text)
+{
   _input_text = default_text;
   _selected_key = 0;
   _capslock = false;
-  
-  
+
   _tft->fillScreen(_color_bg);
-  
-  if (title.length() > 0) {
+
+  if (title.length() > 0)
+  {
     _tft->setTextSize(2);
     _tft->setTextColor(_color_text);
     drawCenteredText(title, 120, 20);
   }
-  
-  
+
   draw();
-  
-  
-  while (true) {
-   
-    if (!digitalRead(_btn_up)) {
-      while (!digitalRead(_btn_up)) delay(10);
+
+  bool upWas = false, downWas = false;
+  uint32_t upNext = 0, downNext = 0;
+  while (true)
+  {
+
+    if (buttonRepeat(_btn_up, upWas, upNext))
+    {
       drawKey(_selected_key, false);
       _selected_key--;
-      if (_selected_key < 0) _selected_key = _total_keys - 1;
+      if (_selected_key < 0)
+        _selected_key = _total_keys - 1;
       drawKey(_selected_key, true);
     }
-    
-   
-    if (!digitalRead(_btn_down)) {
-      while (!digitalRead(_btn_down)) delay(10);
+
+    if (buttonRepeat(_btn_down, downWas, downNext))
+    {
       drawKey(_selected_key, false);
       _selected_key++;
-      if (_selected_key >= _total_keys) _selected_key = 0;
+      if (_selected_key >= _total_keys)
+        _selected_key = 0;
       drawKey(_selected_key, true);
     }
-    
-    
-    if (!digitalRead(_btn_ok)) {
+
+    if (!digitalRead(_btn_ok))
+    {
       uint32_t pressStart = millis();
-      while (!digitalRead(_btn_ok)) {
+      while (!digitalRead(_btn_ok))
+      {
         delay(10);
       }
-      
+
       char selectedChar = _keys[_selected_key].character;
-      
-      if (selectedChar == OSK_KEY_ENTER) {
+
+      if (selectedChar == OSK_KEY_ENTER)
+      {
         return _input_text;
       }
-      else if (selectedChar == OSK_KEY_BACKSPACE) {
-        if (_input_text.length() > 0) {
+      else if (selectedChar == OSK_KEY_BACKSPACE)
+      {
+        if (_input_text.length() > 0)
+        {
           _input_text.remove(_input_text.length() - 1);
         }
       }
-      else if (selectedChar == OSK_KEY_CAPSLOCK) { 
+      else if (selectedChar == OSK_KEY_CAPSLOCK)
+      {
         toggleCapslock();
-        
-        for (int i = 0; i < _total_keys; i++) {
+
+        for (int i = 0; i < _total_keys; i++)
+        {
           drawKey(i, i == _selected_key);
         }
       }
-      else { 
-        if (_input_text.length() < _max_input_length) {
+      else
+      {
+        if (_input_text.length() < _max_input_length)
+        {
           char charToAdd = selectedChar;
-          if (_capslock && selectedChar >= 'a' && selectedChar <= 'z') {
+          if (_capslock && selectedChar >= 'a' && selectedChar <= 'z')
+          {
             charToAdd = selectedChar - 32;
           }
           _input_text += charToAdd;
         }
       }
-      
-      
+
       drawInputField();
     }
-    
+
     delay(10);
   }
 }
 
-bool OnScreenKeyboard::update() {
-  
-  
-  return false; 
+bool OnScreenKeyboard::update()
+{
+
+  return false;
 }
 
-void OnScreenKeyboard::setText(String text) {
+void OnScreenKeyboard::setText(String text)
+{
   _input_text = text;
-  if (_input_text.length() > _max_input_length) {
+  if (_input_text.length() > _max_input_length)
+  {
     _input_text = _input_text.substring(0, _max_input_length);
   }
 }
 
-String OnScreenKeyboard::getText() {
+String OnScreenKeyboard::getText()
+{
   return _input_text;
 }
 
-void OnScreenKeyboard::clearText() {
+void OnScreenKeyboard::clearText()
+{
   _input_text = "";
 }
 
-void OnScreenKeyboard::toggleCapslock() {
+void OnScreenKeyboard::toggleCapslock()
+{
   _capslock = !_capslock;
 }
 
-bool OnScreenKeyboard::isCapslock() {
+bool OnScreenKeyboard::isCapslock()
+{
   return _capslock;
 }
 
-int OnScreenKeyboard::getSelectedKey() {
+int OnScreenKeyboard::getSelectedKey()
+{
   return _selected_key;
 }
 
-void OnScreenKeyboard::setSelectedKey(int index) {
-  if (index >= 0 && index < _total_keys) {
+void OnScreenKeyboard::setSelectedKey(int index)
+{
+  if (index >= 0 && index < _total_keys)
+  {
     _selected_key = index;
   }
 }
 
-void OnScreenKeyboard::navigateUp() {
+void OnScreenKeyboard::navigateUp()
+{
   drawKey(_selected_key, false);
   _selected_key--;
-  if (_selected_key < 0) _selected_key = _total_keys - 1;
+  if (_selected_key < 0)
+    _selected_key = _total_keys - 1;
   drawKey(_selected_key, true);
 }
 
-void OnScreenKeyboard::navigateDown() {
+void OnScreenKeyboard::navigateDown()
+{
   drawKey(_selected_key, false);
   _selected_key++;
-  if (_selected_key >= _total_keys) _selected_key = 0;
+  if (_selected_key >= _total_keys)
+    _selected_key = 0;
   drawKey(_selected_key, true);
 }
 
-void OnScreenKeyboard::navigateLeft() {
+void OnScreenKeyboard::navigateLeft()
+{
   navigateUp();
 }
 
-void OnScreenKeyboard::navigateRight() {
+void OnScreenKeyboard::navigateRight()
+{
   navigateDown();
 }
 
-void OnScreenKeyboard::selectKey() {
+void OnScreenKeyboard::selectKey()
+{
   char selectedChar = _keys[_selected_key].character;
-  
-  if (selectedChar == OSK_KEY_BACKSPACE) {
-    if (_input_text.length() > 0) {
+
+  if (selectedChar == OSK_KEY_BACKSPACE)
+  {
+    if (_input_text.length() > 0)
+    {
       _input_text.remove(_input_text.length() - 1);
     }
   }
-  else if (selectedChar == OSK_KEY_CAPSLOCK) {
+  else if (selectedChar == OSK_KEY_CAPSLOCK)
+  {
     toggleCapslock();
-    for (int i = 0; i < _total_keys; i++) {
+    for (int i = 0; i < _total_keys; i++)
+    {
       drawKey(i, i == _selected_key);
     }
   }
-  else if (selectedChar != OSK_KEY_ENTER) {
-    if (_input_text.length() < _max_input_length) {
+  else if (selectedChar != OSK_KEY_ENTER)
+  {
+    if (_input_text.length() < _max_input_length)
+    {
       char charToAdd = selectedChar;
-      if (_capslock && selectedChar >= 'a' && selectedChar <= 'z') {
+      if (_capslock && selectedChar >= 'a' && selectedChar <= 'z')
+      {
         charToAdd = selectedChar - 32;
       }
       _input_text += charToAdd;
     }
   }
-  
+
   drawInputField();
 }

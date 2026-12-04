@@ -24,6 +24,9 @@
 #define OSK_MAX_KEYS 50
 #define OSK_MAX_INPUT_LENGTH 30
 
+#define REPEAT_DELAY_MS 400   // Wartezeit bis Wiederholung startet
+#define REPEAT_RATE_MS  100   // Abstand zwischen Wiederholungen
+
 
 #define OSK_COLOR_BG        0x0020
 #define OSK_COLOR_KEY       0x18C3
@@ -119,6 +122,7 @@ class OnScreenKeyboard {
     void navigateLeft();
     void navigateRight();
     void selectKey();
+    bool buttonRepeat(uint8_t pin, bool &wasPressed, uint32_t &nextFire);
 };
 
 #endif
